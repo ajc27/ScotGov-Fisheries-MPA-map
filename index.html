@@ -32,8 +32,14 @@ body{margin:0;background:var(--sea);color:var(--ink);font:16px/1.5 Overpass,syst
 a{color:inherit;text-underline-offset:2px}
 button,select{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--focus);outline-offset:2px}
-.app{display:grid;grid-template-columns:minmax(340px,440px) minmax(0,1fr);height:100vh;height:100dvh}
-.panel{background:var(--panel);border-right:1px solid var(--line);overflow-y:auto;overscroll-behavior:contain}
+.app{display:grid;grid-template-columns:var(--pw,400px) 10px minmax(0,1fr);height:100vh;height:100dvh}
+.split{position:relative;z-index:900;background:var(--panel);border-left:1px solid var(--line);border-right:1px solid var(--line);cursor:col-resize;touch-action:none;display:flex;align-items:center;justify-content:center}
+.split::before{content:"";width:4px;height:44px;border-radius:2px;background:var(--line)}
+.split:hover::before,.split:focus-visible::before,.split.drag::before{background:var(--focus)}
+.split::after{content:"";position:absolute;inset:0 -6px}
+body.resizing{cursor:col-resize;user-select:none}
+body.resizing #map{pointer-events:none}
+.panel{background:var(--panel);overflow-y:auto;overscroll-behavior:contain}
 .head{padding:24px 24px 12px}
 h1{font-size:28px;line-height:1.1;font-weight:800;margin:0 0 10px;text-wrap:balance}
 .lead{margin:0;color:var(--muted);font-size:15px}
@@ -121,8 +127,12 @@ path.off{display:none}
 .tip em{display:block;color:var(--muted);font-style:normal;font-size:13px;margin-top:4px}
 @media(max-width:760px){
  .app{display:flex;flex-direction:column;height:auto}
- .mapwrap{order:1;height:62vh;min-height:360px}
- .panel{order:2;border-right:0;overflow:visible}
+ .mapwrap{order:1;height:var(--mh,62vh);min-height:200px}
+ .split{order:2;height:22px;cursor:row-resize;border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+ .split::before{width:44px;height:4px}
+ .split::after{inset:-8px 0}
+ body.resizing{cursor:row-resize}
+ .panel{order:3;overflow:visible}
  h1{font-size:24px}
 }
 @media(prefers-reduced-motion:reduce){path.site{transition:none}}
@@ -148,6 +158,7 @@ path.off{display:none}
   </div>
   <div class="view" id="view"><p class="empty">Loading site boundaries…</p></div>
  </aside>
+ <div class="split" id="split" role="separator" tabindex="0" aria-label="Resize the panel and map (drag, or use the arrow keys)" aria-controls="panel"></div>
  <main class="mapwrap"><div id="map" aria-label="Map of consultation sites"></div><div class="tip" id="tip" hidden></div></main>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
@@ -355,6 +366,32 @@ Promise.all(['data/sites.json','data/features.json','data/land.json'].map(u=>fet
  refresh();fromHash();
 }).catch(err=>{console.error(err);view.innerHTML='<p class="empty">The site data could not be loaded. Reload the page to try again.</p>'});
 new ResizeObserver(()=>map.invalidateSize()).observe(mapEl);
+/* ---------- resizable panel / map ---------- */
+{
+ const split=$('split'),root=document.documentElement,mobile=()=>matchMedia('(max-width:760px)').matches;
+ const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+ const clampW=w=>Math.round(Math.min(Math.max(w,260),innerWidth-240));
+ const clampH=h=>Math.round(Math.min(Math.max(h,200),innerHeight*.9));
+ function setW(w){w=clampW(w);root.style.setProperty('--pw',w+'px');split.setAttribute('aria-valuenow',w);split.setAttribute('aria-valuemin',260);split.setAttribute('aria-valuemax',innerWidth-240);return w}
+ function setH(h){h=clampH(h);root.style.setProperty('--mh',h+'px');split.setAttribute('aria-valuenow',h);return h}
+ const sw=+get('mpa-map-panel-w'),sh=+get('mpa-map-map-h');
+ if(sw)setW(sw);if(sh)setH(sh);
+ split.setAttribute('aria-orientation',mobile()?'horizontal':'vertical');
+ let start=null;
+ split.addEventListener('pointerdown',e=>{e.preventDefault();split.setPointerCapture(e.pointerId);split.classList.add('drag');document.body.classList.add('resizing');
+  start={x:e.clientX,y:e.clientY,w:$('panel').getBoundingClientRect().width,h:document.querySelector('.mapwrap').getBoundingClientRect().height}});
+ split.addEventListener('pointermove',e=>{if(!start)return;if(mobile())setH(start.h+e.clientY-start.y);else setW(start.w+e.clientX-start.x)});
+ const end=()=>{if(!start)return;start=null;split.classList.remove('drag');document.body.classList.remove('resizing');
+  if(mobile())put('mpa-map-map-h',parseInt(getComputedStyle(root).getPropertyValue('--mh'))||'');else put('mpa-map-panel-w',parseInt(getComputedStyle(root).getPropertyValue('--pw'))||'')};
+ split.addEventListener('pointerup',end);split.addEventListener('pointercancel',end);
+ split.addEventListener('dblclick',()=>{root.style.removeProperty(mobile()?'--mh':'--pw');put(mobile()?'mpa-map-map-h':'mpa-map-panel-w','')});
+ split.addEventListener('keydown',e=>{const step=e.shiftKey?80:20;let d=0;
+  if(mobile()){if(e.key==='ArrowUp')d=-step;else if(e.key==='ArrowDown')d=step}else{if(e.key==='ArrowLeft')d=-step;else if(e.key==='ArrowRight')d=step}
+  if(!d)return;e.preventDefault();
+  if(mobile())put('mpa-map-map-h',setH(document.querySelector('.mapwrap').getBoundingClientRect().height+d));
+  else put('mpa-map-panel-w',setW($('panel').getBoundingClientRect().width+d))});
+ addEventListener('resize',()=>{split.setAttribute('aria-orientation',mobile()?'horizontal':'vertical');const w=parseInt(getComputedStyle(root).getPropertyValue('--pw'));if(w&&!mobile())setW(w)});
+}
 }
 </script>
 </body>

@@ -27,6 +27,7 @@ The 71 MPA proposals are shown as the consultation groups them, so a few records
   - links to the site's sections of the High-level Site Summary and Site and Area Proposal Document, NatureScot's Conservation and Management Advice, the draft Fisheries Assessment and SiteLink.
 - **Filter by species or habitat** to show only sites that protect it, for example harbour porpoise, all seabirds or maerl beds. The feature buttons in a site's details do the same.
 - **Turn site types on or off** with the coloured buttons, and **search** by name.
+- **Resize the panel and map** by dragging the bar between them (on a phone, the bar under the map), or select it and use the arrow keys. Double-click it to reset. Your size is remembered on that device.
 - **PMF management areas** would prohibit all demersal mobile fishing gear inside the boundary. Where two boundary options are proposed, Option 1 is shaded and Option 2 is a dashed outline.
 - **Share a link** to a site or a filter. Every view has its own address, for example:
   - [`#site-10508`](https://ajc27.github.io/ScotGov-Fisheries-MPA-map/#site-10508) for the Inner Hebrides and the Minches SAC;
