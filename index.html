@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bycatch MPA site map</title>
+<meta name="description" content="Interactive map of inshore Scottish MPAs with bycatch-sensitive protected features, with proposed fisheries measures, NatureScot advice and source documents.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#13242e">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="vendor/leaflet.css">
+<style>
+/* VOICE: a calm reference tool for writing a consultation response; every fact as the source table gives it
+   IDEA: an Admiralty chart, protected-area limits drawn in chart colours over buff land and pale sea
+   PICTURE: the full-height chart of Scotland's inshore waters with all 66 site boundaries, hover to name them
+   COLOUR and TYPE: sea #bfe3ee, land #fbfbf2, ink #13242e; magenta cetaceans, chart brown seals, blue seabirds; Overpass
+   LAYOUT: chart fills the right; a legend-like margin panel on the left holds filters, list and details; stacks under 760px */
+:root{color-scheme:light dark;
+ --sea:light-dark(#bfe3ee,#0d1c24);--land:light-dark(#fbfbf2,#22323a);--coast:light-dark(#7f9ea8,#4b6672);
+ --ink:light-dark(#13242e,#e3edf1);--muted:light-dark(#4a5c65,#a3b6be);--panel:light-dark(#ffffff,#10222b);
+ --line:light-dark(#d6e3e8,#28424d);--grat:light-dark(rgba(19,36,46,.14),rgba(227,237,241,.10));--chip:light-dark(#eef5f7,#173440);
+ --cet:light-dark(#d6127e,#ff5fab);--seal:light-dark(#a8551b,#ec9a5f);--bird:light-dark(#1f56b0,#86b5ff);--focus:light-dark(#d6127e,#ff5fab)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--sea);color:var(--ink);font:16px/1.5 Overpass,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit;text-underline-offset:2px}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.app{display:grid;grid-template-columns:minmax(330px,420px) minmax(0,1fr);height:100vh;height:100dvh}
+.panel{background:var(--panel);border-right:1px solid var(--line);overflow-y:auto;overscroll-behavior:contain}
+.head{padding:24px 24px 14px}
+h1{font-size:30px;line-height:1.08;font-weight:800;margin:0 0 10px;text-wrap:balance}
+.lead{margin:0;color:var(--muted);font-size:15px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;padding:4px 24px 12px}
+.chip{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 12px;border:1px solid var(--line);border-radius:22px;background:var(--chip);cursor:pointer;font-size:15px}
+.chip[aria-pressed=false]{background:transparent;color:var(--muted)}
+.chip[aria-pressed=false] .sw{opacity:.25}
+.chip b{font-weight:800}
+.sw{display:inline-block;width:14px;height:14px;border-radius:3px;flex:none;border:2px solid}
+.sw.cet{border-color:var(--cet);background:color-mix(in srgb,var(--cet) 25%,transparent)}
+.sw.seal{border-color:var(--seal);background:color-mix(in srgb,var(--seal) 30%,transparent)}
+.sw.bird{border-color:var(--bird);border-style:dashed;background:color-mix(in srgb,var(--bird) 15%,transparent)}
+.search{padding:0 24px 12px}
+.search input{width:100%;min-height:44px;font:inherit;font-size:16px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)}
+.tabs{display:flex;gap:4px;padding:0 24px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel);z-index:2}
+.tab{min-height:44px;padding:8px 10px;border:0;border-bottom:3px solid transparent;background:none;cursor:pointer;color:var(--muted);font-weight:600}
+.tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--focus)}
+.view{padding:14px 24px 28px}
+.grp{font-size:14px;font-weight:800;margin:18px 0 4px;display:flex;gap:8px;align-items:center}
+.grp:first-child{margin-top:4px}
+.item{display:flex;gap:10px;align-items:baseline;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 2px;min-height:44px;cursor:pointer}
+.item:hover{background:var(--chip)}
+.item .sw{transform:translateY(2px)}
+.item small{color:var(--muted);margin-left:auto;white-space:nowrap;font-size:13px}
+.empty{color:var(--muted)}
+.back{min-height:44px;border:1px solid var(--line);background:var(--chip);border-radius:8px;padding:6px 12px;cursor:pointer;margin-bottom:12px}
+h2{font-size:24px;line-height:1.15;margin:0 0 6px;text-wrap:balance}
+.meta{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;color:var(--muted);font-size:14px;margin:0 0 10px}
+.also{font-size:14px;background:var(--chip);border-radius:8px;padding:8px 10px;margin:0 0 6px}
+.lk{background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:2px;cursor:pointer;font-size:14px}
+h3{font-size:14px;font-weight:800;margin:16px 0 2px}
+.view p{margin:0 0 8px}
+.docs{list-style:none;padding:0;margin:6px 0 0}
+.docs li{border-top:1px solid var(--line)}
+.docs a{display:block;padding:9px 0;text-decoration:none;font-weight:600}
+.docs a::after{content:" ↗";color:var(--muted)}
+details{margin-top:16px;border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+summary{cursor:pointer;font-weight:600;min-height:28px}
+details ul,.points{padding-left:20px;margin:8px 0 0}
+details li,.points li{margin-bottom:8px;font-size:15px}
+.src{border-top:1px solid var(--line);padding:10px 0}
+.src p{margin:2px 0;font-size:14px;color:var(--muted)}
+.foot{font-size:13px;color:var(--muted);margin-top:18px}
+.mapwrap{position:relative}
+#map{position:absolute;inset:0}
+.leaflet-container{background:var(--sea);font:inherit}
+.leaflet-control-attribution{font-size:11px;background:color-mix(in srgb,var(--panel) 85%,transparent)!important;color:var(--muted)}
+.leaflet-control-attribution a{color:inherit}
+.leaflet-bar a{background:var(--panel);color:var(--ink);border-color:var(--line)}
+.leaflet-control-scale-line{background:color-mix(in srgb,var(--panel) 80%,transparent);color:var(--ink);border-color:var(--ink)}
+path.land{fill:var(--land);fill-opacity:1;stroke:var(--coast);stroke-width:.7}
+path.grat{stroke:var(--grat);stroke-width:1;fill:none}
+path.site{stroke-width:1.5;fill-opacity:.12;transition:fill-opacity .15s,stroke-width .15s}
+path.cet{stroke:var(--cet);fill:var(--cet);stroke-width:2}
+path.seal{stroke:var(--seal);fill:var(--seal);fill-opacity:.22}
+path.bird{stroke:var(--bird);fill:var(--bird);fill-opacity:.07;stroke-dasharray:5 3}
+path.hl{stroke-width:3;fill-opacity:.3}
+path.sel{stroke-width:3.5;fill-opacity:.34;stroke-dasharray:none}
+path.dot{stroke:var(--panel);stroke-width:1.5;fill-opacity:1;stroke-dasharray:none}
+.zin path.dot{display:none}
+.off-cet path.cet,.off-seal path.seal,.off-bird path.bird{display:none}
+.tip{position:absolute;z-index:800;pointer-events:none;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:14px;line-height:1.35;box-shadow:0 4px 16px rgba(0,0,0,.18);max-width:280px}
+.tip div{display:flex;gap:8px;align-items:center;margin:2px 0}
+.tip em{display:block;color:var(--muted);font-style:normal;font-size:13px;margin-top:4px}
+@media(max-width:760px){
+ .app{display:flex;flex-direction:column;height:auto}
+ .mapwrap{order:1;height:62vh;min-height:360px}
+ .panel{order:2;border-right:0;overflow:visible}
+ h1{font-size:26px}
+ .tabs{top:0}
+}
+@media(prefers-reduced-motion:reduce){path.site{transition:none}}
+</style>
+</head>
+<body>
+<div class="app">
+ <aside class="panel" id="panel">
+  <div class="head">
+   <h1>Bycatch-sensitive sites in the inshore MPA consultation</h1>
+   <p class="lead" id="lead">Protected areas whose features include species at risk of fishing bycatch, with the proposed measures, NatureScot advice and source documents for each. Responses are due by 18 January 2027.</p>
+  </div>
+  <div class="filters" id="filters" aria-label="Show site groups"></div>
+  <div class="search"><input id="q" type="search" placeholder="Find a site" aria-label="Find a site" autocomplete="off"></div>
+  <div class="tabs" role="tablist">
+   <button class="tab" role="tab" id="t-sites" aria-selected="true">Sites</button>
+   <button class="tab" role="tab" id="t-points" aria-selected="false">Points to raise</button>
+   <button class="tab" role="tab" id="t-sources" aria-selected="false">Sources</button>
+  </div>
+  <div class="view" id="view"><p class="empty">Loading site boundaries…</p></div>
+ </aside>
+ <main class="mapwrap"><div id="map" aria-label="Map of protected areas"></div><div class="tip" id="tip" hidden></div></main>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<script>
+{
+const G={cetaceans:{label:'Cetaceans and basking shark',cls:'cet',note:''},seals:{label:'Seals',cls:'seal',note:'seal'},seabirds:{label:'Seabirds',cls:'bird',note:'seabird'}};
+const ORDER=['cetaceans','seals','seabirds'];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=s=>esc(s).replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>').replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/\*([^*]+)\*/g,'<em>$1</em>');
+const num=n=>n>=100?Math.round(n).toLocaleString('en-GB'):n.toLocaleString('en-GB',{maximumFractionDigits:1});
+const DOCLABEL={'CMA':'Conservation and Management Advice (CMA)','Fishing advice':'Fishing activity advice and evidence','Draft FA':'Draft Fisheries Assessment (PDF)','Draft FA (SPA)':'Draft Fisheries Assessment, SPA (PDF)','Draft FA (NCMPA)':'Draft Fisheries Assessment, NCMPA (PDF)','Draft FA (SAC)':'Draft Fisheries Assessment, SAC (PDF)','SiteLink':'SiteLink site page'};
+const $=id=>document.getElementById(id);
+const view=$('view'),tip=$('tip'),mapEl=$('map');
+let ownHash=null,R=[],P=null,byId={},show={cetaceans:true,seals:true,seabirds:true},tab='sites',current=null,hover=[];
+
+const map=L.map(mapEl,{zoomControl:false,minZoom:5,maxZoom:12,zoomSnap:.5,maxBounds:[[52.8,-14.5],[62.3,4.5]],maxBoundsViscosity:.7});
+L.control.zoom({position:'topright'}).addTo(map);
+L.control.scale({imperial:false,position:'bottomright'}).addTo(map);
+map.attributionControl.setPrefix(false).addAttribution('Site boundaries © NatureScot, OGL v3 · Coast contains OS data © Crown copyright and database right; Natural Earth');
+map.fitBounds([[54.6,-8.2],[60.9,-0.7]]);
+for(let la=54;la<=61;la++)L.polyline([[la,-14],[la,4]],{className:'grat',interactive:false}).addTo(map);
+for(let lo=-12;lo<=2;lo++)L.polyline([[52,lo],[63,lo]],{className:'grat',interactive:false}).addTo(map);
+const flip=g=>g.map(poly=>poly.map(ring=>ring.map(p=>[p[1],p[0]])));
+
+function inRing(x,y,r){let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const a=r[i],b=r[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c}return c}
+function inside(r,x,y){const b=r.bbox;if(x<b[0]||x>b[2]||y<b[1]||y>b[3])return false;for(const poly of r.geom){if(inRing(x,y,poly[0])&&!poly.slice(1).some(h=>inRing(x,y,h)))return true}return false}
+function hits(e){
+ const {lat,lng}=e.latlng,pt=e.containerPoint,zin=map.getZoom()>=9,out=[];
+ for(const r of R){if(!show[r.group])continue;
+  if(inside(r,lng,lat)){out.push(r);continue}
+  if(r.dot&&!zin&&map.latLngToContainerPoint([r.pt[1],r.pt[0]]).distanceTo(pt)<9)out.push(r)}
+ return out.sort((a,b)=>a.area_km2-b.area_km2);
+}
+function mark(list,cls){document.querySelectorAll('path.'+cls).forEach(p=>p.classList.remove(cls));for(const r of list)for(const el of r.els)el.classList.add(cls)}
+
+let raf=0,lastE=null;
+map.on('mousemove',e=>{lastE=e;if(!raf)raf=requestAnimationFrame(()=>{raf=0;showTip(lastE)})});
+map.on('mouseout',()=>{tip.hidden=true;mark([],'hl');mapEl.style.cursor=''});
+function showTip(e){
+ hover=hits(e);mark(hover,'hl');
+ if(!hover.length){tip.hidden=true;mapEl.style.cursor='';return}
+ mapEl.style.cursor='pointer';
+ const max=4,extra=hover.length-max;
+ tip.innerHTML=hover.slice(0,max).map(r=>`<div><span class="sw ${G[r.group].cls}"></span>${esc(r.name)}</div>`).join('')+(extra>0?`<div>and ${extra} more</div>`:'')+'<em>Click for details and links</em>';
+ tip.hidden=false;
+ const w=mapEl.clientWidth,h=mapEl.clientHeight,tw=tip.offsetWidth,th=tip.offsetHeight;
+ let x=e.containerPoint.x+16,y=e.containerPoint.y+16;
+ if(x+tw>w-8)x=e.containerPoint.x-tw-16;if(y+th>h-8)y=e.containerPoint.y-th-16;
+ tip.style.left=Math.max(4,x)+'px';tip.style.top=Math.max(4,y)+'px';
+}
+map.on('click',e=>{const h=hits(e);if(!h.length)return;tip.hidden=true;open(h[0],h.slice(1),false);if(innerWidth<=760)$('panel').scrollIntoView({behavior:'smooth'})});
+map.on('zoomend',()=>mapEl.classList.toggle('zin',map.getZoom()>=9));
+
+function chips(){
+ $('filters').innerHTML=ORDER.map(g=>{const n=R.filter(r=>r.group===g).length;return `<button class="chip" data-g="${g}" aria-pressed="${show[g]}"><span class="sw ${G[g].cls}"></span>${esc(G[g].label)} <b>${n}</b></button>`}).join('');
+}
+$('filters').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const g=b.dataset.g;show[g]=!show[g];mapEl.classList.toggle('off-'+G[g].cls,!show[g]);chips();if(tab==='sites'&&!current)list()});
+
+function list(){
+ const q=$('q').value.trim().toLowerCase();
+ let h='';
+ for(const g of ORDER){if(!show[g])continue;
+  const rs=R.filter(r=>r.group===g&&(!q||r.name.toLowerCase().includes(q))).sort((a,b)=>a.name.localeCompare(b.name));
+  if(!rs.length)continue;
+  h+=`<div class="grp"><span class="sw ${G[g].cls}"></span>${esc(G[g].label)} (${rs.length})</div>`+rs.map(r=>`<button class="item" data-id="${r.id}"><span class="sw ${G[r.group].cls}"></span><span>${esc(r.name)}</span><small>${num(r.area_km2)} km²</small></button>`).join('');
+ }
+ view.innerHTML=h||'<p class="empty">No sites match. Clear the search or turn a group back on.</p>';
+}
+function field(label,val){return val?`<h3>${label}</h3><p>${fmt(val)}</p>`:''}
+function detail(r,others){
+ const sapNote=r.note.startsWith('(s.')?', '+r.note.slice(1,-1):'';
+ const extraNote=r.note&&!sapNote?` · ${esc(r.note.slice(1,-1))}`:'';
+ let h=`<button class="back" id="back">← All sites</button><h2>${esc(r.name)}</h2>
+ <p class="meta"><span class="sw ${G[r.group].cls}"></span>${esc(G[r.group].label)} · ${esc(r.desig.join(' + '))} · ${num(r.area_km2)} km²${extraNote}</p>`;
+ if(others.length)h+=`<p class="also">Also at this point: ${others.map(o=>`<button class="lk" data-id="${o.id}">${esc(o.name)}</button>`).join(', ')}</p>`;
+ h+=field('Protected features',r.features);
+ if(r.group==='seals')h+=field('Proposed measures',r.measures);
+ else{h+=field('Option 1 – bycatch-relevant measures',r.opt1);h+=field('Option 2',r.opt2)}
+ if(r.group==='cetaceans'){h+=field('NatureScot advice (static gear)',r.advice);h+=field('Evidence cited',r.evidence)}
+ h+=`<h3>Documents</h3><ul class="docs"><li><a href="${esc(r.sap)}" target="_blank" rel="noopener">Site and Area Proposal Document${esc(sapNote)}</a></li>`+r.docs.map(d=>`<li><a href="${esc(d.url)}" target="_blank" rel="noopener">${esc(DOCLABEL[d.label]||d.label)}</a></li>`).join('')+'</ul>';
+ if(r.group==='cetaceans')h+=`<p class="foot">${fmt(P.cet_source)}</p>`;
+ else{const notes=r.group==='seals'?P.seal_notes:P.bird_notes;h+=`<details><summary>Advice and evidence for all ${G[r.group].note} sites</summary><p class="foot">${fmt(r.group==='seals'?P.seal_lead:P.bird_lead)}</p><ul>${notes.map(n=>`<li>${fmt(n)}</li>`).join('')}</ul></details>`}
+ return h;
+}
+function open(r,others=[],fit=true){
+ current=r;setTab('sites',false);view.innerHTML=detail(r,others);mark([r],'sel');
+ for(const el of r.els)el.parentNode&&el.parentNode.appendChild(el);
+ if(fit)map.flyToBounds(r.bounds,{padding:[40,40],maxZoom:10,duration:.6});
+ if(location.hash!=='#'+r.id){ownHash=r.id;location.hash=r.id}
+ $('panel').scrollTop=0;
+}
+function close(){current=null;mark([],'sel');list();if(location.hash){ownHash='';history.replaceState(null,'',location.href.split('#')[0])}}
+function points(){view.innerHTML=`<p>${fmt(P.points_lead)}</p><ol class="points">${P.points.map(p=>`<li>${fmt(p)}</li>`).join('')}</ol>`}
+function sources(){
+ view.innerHTML=`<p>${fmt(P.docs_lead)}</p>`+P.docs.map(d=>`<div class="src"><strong>${fmt(d.doc)}</strong><p>${fmt(d.covers)}</p><p>${fmt(d.relevance)}</p></div>`).join('')+
+ `<h3>How to read the site details</h3><ul class="points">${P.scope.map(s=>`<li>${fmt(s)}</li>`).join('')}</ul>
+ <p class="foot">Boundaries: NatureScot open data (SAC, SPA and Nature Conservation MPA layers), simplified for display, so edges are approximate at close zoom. Coastline: ONS boundaries via UK-GeoJSON and Natural Earth. Measures and evidence: the consultation's High-level Site Summary and Site and Area Proposal Document, and NatureScot's advice papers.</p>`;
+}
+function setTab(t,render=true){tab=t;for(const id of ['sites','points','sources'])$('t-'+id).setAttribute('aria-selected',id===t);if(!render)return;if(t==='sites'){current?view.innerHTML=detail(current,[]):list()}else{current=null;mark([],'sel');t==='points'?points():sources()}}
+$('t-sites').onclick=()=>{current=null;mark([],'sel');setTab('sites')};
+$('t-points').onclick=()=>setTab('points');
+$('t-sources').onclick=()=>setTab('sources');
+$('q').addEventListener('input',()=>{current=null;mark([],'sel');setTab('sites')});
+view.addEventListener('click',e=>{
+ const b=e.target.closest('[data-id]');if(b){const r=byId[b.dataset.id];if(r)open(r,[],true);return}
+ if(e.target.closest('#back'))close();
+});
+view.addEventListener('mouseover',e=>{const b=e.target.closest('.item');mark(b&&byId[b.dataset.id]?[byId[b.dataset.id]]:[],'hl')});
+view.addEventListener('mouseleave',()=>mark([],'hl'));
+addEventListener('keydown',e=>{if(e.key==='Escape'&&current)close()});
+function fromHash(){const id=location.hash.slice(1);if(id===ownHash)return;const r=byId[id];if(r)open(r,[],true)}
+addEventListener('hashchange',fromHash);
+
+Promise.all(['data/sites.json','data/land.json','data/page.json'].map(u=>fetch(u).then(r=>{if(!r.ok)throw new Error(u);return r.json()}))).then(([sites,land,page])=>{
+ P=page;
+ P.bird_notes=P.bird_notes.filter(n=>!/is in the seals table/.test(n));
+ L.polygon(flip(land),{className:'land',interactive:false,smoothFactor:.6}).addTo(map).bringToBack();
+ R=sites.sort((a,b)=>b.area_km2-a.area_km2);
+ for(const r of R){
+  byId[r.id]=r;r.dot=r.area_km2<60;
+  const cls=G[r.group].cls;
+  const poly=L.polygon(flip(r.geom),{className:`site ${cls}`,interactive:false,fillRule:'nonzero',smoothFactor:.6}).addTo(map);
+  r.bounds=poly.getBounds();r.els=[poly.getElement()];
+  if(r.dot){const d=L.circleMarker([r.pt[1],r.pt[0]],{radius:5,className:`dot ${cls}`,interactive:false}).addTo(map);r.els.push(d.getElement())}
+ }
+ const n=R.length;$('lead').textContent=`${n} protected areas whose features include species at risk of fishing bycatch. Hover over the chart to see site names; click or tap a site for its proposed measures, NatureScot advice and source documents. Responses are due by 18 January 2027.`;
+ if(!location.hash)map.fitBounds(R.reduce((b,r)=>b.extend(r.bounds),L.latLngBounds(R[0].bounds.getSouthWest(),R[0].bounds.getNorthEast())),{padding:[16,16]});
+ chips();list();fromHash();
+}).catch(err=>{view.innerHTML='<p class="empty">The site data could not be loaded. Reload the page to try again.</p>'});
+new ResizeObserver(()=>map.invalidateSize()).observe(mapEl);
+}
+</script>
+</body>
+</html>
