@@ -335,7 +335,8 @@ function fromHash(){
 }
 addEventListener('hashchange',fromHash);
 
-Promise.all(['data/sites.json','data/features.json','data/land.json'].map(u=>fetch(u).then(r=>{if(!r.ok)throw new Error(u);return r.json()}))).then(([sites,features,land])=>{
+const DATA_V='2026-11-26';/* change when the data files change, so browsers don't mix old cached data with this page */
+Promise.all(['data/sites.json','data/features.json','data/land.json'].map(u=>fetch(u+'?v='+DATA_V).then(r=>{if(!r.ok)throw new Error(u);return r.json()}))).then(([sites,features,land])=>{
  F=features;
  L.polygon(flip(land),{className:'land',interactive:false,smoothFactor:.6}).addTo(map).bringToBack();
  R=sites.sort((a,b)=>(a.kind==='pmf')-(b.kind==='pmf')||b.area-a.area);
