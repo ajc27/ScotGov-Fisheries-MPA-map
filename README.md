@@ -1,41 +1,52 @@
-# Bycatch-sensitive sites in Scotland's inshore MPA consultation
+# Scotland's inshore MPA and PMF fisheries consultation: site map
 
 **[Open the interactive map →](https://ajc27.github.io/ScotGov-Fisheries-MPA-map/)**
 
-An interactive map of the 66 inshore Marine Protected Areas in the Scottish Government's 2026 consultation on fisheries management measures whose protected features include species at risk of fishing bycatch. For each site it shows the proposed bycatch-relevant measures, NatureScot's advice and the evidence behind it, with links to the source documents.
+An interactive map of every site in the Scottish Government's 2026 consultation on fisheries management measures for inshore Marine Protected Areas (MPAs) and proposed Priority Marine Feature (PMF) management areas. For each site it shows the protected features, the proposed measures, NatureScot's advice and links to the source documents. You can filter the map by species or habitat.
 
 Responses to the consultation are due by **18 January 2027** ([how to respond](https://www.gov.scot/publications/proposed-fisheries-management-measures-inshore-marine-protected-areas-mpas-proposed-priority-marine-feature-pmf-management-areas-consultation-paper/pages/respond/)).
 
 ## What's on the map
 
-| Group | Sites | Example protected features |
+| Site type | On the map | Colour |
 | --- | --- | --- |
-| Cetaceans and basking shark | 5 | Harbour porpoise, bottlenose dolphin, Risso's dolphin, minke whale, basking shark |
-| Seals | 13 | Harbour seal, grey seal |
-| Seabirds | 48 | Guillemot, shag, eider, divers, black guillemot and other diving seabirds |
+| Nature Conservation MPAs (NCMPA) | 11 | Magenta |
+| Special Areas of Conservation (SAC) | 19 | Brown |
+| Special Protection Areas (SPA) | 44 | Blue, dashed |
+| Proposed PMF management areas | 90 | Green |
+
+The 71 MPA proposals are shown as the consultation groups them, so a few records combine two designations (for example, Monach Isles NCMPA and Monach Islands SAC). These count once for each designation in the table above.
 
 ## How to use it
 
 - **Hover** over the map to see the names of the sites at that point. Many sites overlap, so every site under the pointer is listed.
-- **Click or tap** a site for its protected features, the Option 1 and Option 2 measures, NatureScot's advice and evidence (cetacean sites), and links to:
-  - its section of the consultation's Site and Area Proposal Document,
-  - NatureScot's Conservation and Management Advice and, for SPAs, its fishing advice and evidence,
-  - the site's draft Fisheries Assessment.
-- **Filter** by group and **search** by name in the side panel. The **Points to raise** tab lists where the proposals depart from NatureScot's advice or where the evidence is thin; **Sources** lists the key documents.
-- **Link to one site** by adding its NatureScot site code to the address, e.g. [`#site-10508`](https://ajc27.github.io/ScotGov-Fisheries-MPA-map/#site-10508) for the Inner Hebrides and the Minches SAC.
+- **Click or tap** a site for its details:
+  - its protected features, with their condition and conservation objective,
+  - the proposed measures, including both options where two are proposed,
+  - NatureScot's advice summary and a site description,
+  - links to the site's sections of the High-level Site Summary and Site and Area Proposal Document, NatureScot's Conservation and Management Advice, the draft Fisheries Assessment and SiteLink.
+- **Filter by species or habitat** to show only sites that protect it, for example harbour porpoise, all seabirds or maerl beds. The feature buttons in a site's details do the same.
+- **Turn site types on or off** with the coloured buttons, and **search** by name.
+- **PMF management areas** would prohibit all demersal mobile fishing gear inside the boundary. Where two boundary options are proposed, Option 1 is shaded and Option 2 is a dashed outline.
+- **Share a link** to a site or a filter. Every view has its own address, for example:
+  - [`#site-10508`](https://ajc27.github.io/ScotGov-Fisheries-MPA-map/#site-10508) for the Inner Hebrides and the Minches SAC;
+  - [`#f-g-seabird`](https://ajc27.github.io/ScotGov-Fisheries-MPA-map/#f-g-seabird) for all sites with seabird features;
+  - [`#f-maerl-beds`](https://ajc27.github.io/ScotGov-Fisheries-MPA-map/#f-maerl-beds) for sites with maerl beds.
 - **On a phone**, use *Add to Home Screen* (iPhone) or *Install app* (Android Chrome) to open it full-screen like an app.
 
-## Scope and caveats
+## Caveats
 
-- PMF management areas are not included: they only restrict bottom-contacting mobile gear to protect seabed habitats.
-- Measures are summarised from the consultation documents. Check the original documents before quoting them.
-- Boundaries are simplified for display, so edges are approximate when zoomed in. Seabird colony SPAs include their land areas, and the Berwickshire and North Northumberland Coast SAC is drawn in full although only its Scottish part is covered by the consultation.
+- This is an independent summary, not an official Scottish Government product. Text is taken from the consultation documents, but check the originals before quoting them.
+- Boundaries are simplified for display, so edges are approximate when zoomed in.
+- Seabird colony SPAs include their land areas. The Berwickshire and North Northumberland Coast SAC is drawn in full, although only its Scottish part is in the consultation. Only the marine part of Loch Moidart and Loch Shiel Woods SAC is drawn.
+- The Option 2 boundary for the Little Minch PMF area is not published on NMPi, so only its Option 1 boundary is drawn.
 
 ## Sources and licences
 
 - **Consultation:** [Proposed Fisheries Management Measures for Inshore MPAs and Proposed PMF Management Areas – Consultation Paper](https://www.gov.scot/publications/proposed-fisheries-management-measures-inshore-marine-protected-areas-mpas-proposed-priority-marine-feature-pmf-management-areas-consultation-paper/), with its High-level Site Summary, Site and Area Proposal Document and draft Fisheries Assessments.
-- **Advice and evidence:** NatureScot's site Conservation and Management Advice and its 2024 advice papers on marine mammals, cetacean and basking shark distribution, and fishing in SPAs (linked in the map).
-- **Site boundaries:** [NatureScot open data](https://opendata.nature.scot/). Contains NatureScot information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
+- **Advice:** NatureScot's Conservation and Management Advice for each site, and its [advice on PMF management areas](https://www.nature.scot/doc/summary-naturescots-advice-pmf-management-areas-2018).
+- **MPA boundaries:** [NatureScot open data](https://opendata.nature.scot/). Contains NatureScot information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
+- **PMF management area boundaries:** the proposed PMF management area layers on the Scottish Government's [National Marine Plan interactive (NMPi)](https://marinescotland.atkinsgeospatial.com/nmpi/).
 - **Coastline:** ONS boundaries via [martinjc/UK-GeoJSON](https://github.com/martinjc/UK-GeoJSON) (contains OS data © Crown copyright and database right) and [Natural Earth](https://www.naturalearthdata.com/) (public domain).
 - **Map library:** [Leaflet](https://leafletjs.com/) 1.9.4, BSD 2-Clause licence.
 
