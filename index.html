@@ -167,6 +167,7 @@ path.off{display:none}
  <div class="split" id="split" role="separator" tabindex="0" aria-label="Resize the panel and map (drag, or use the arrow keys)" aria-controls="panel"></div>
  <main class="mapwrap"><div id="map" aria-label="Map of consultation sites"></div><div class="tip" id="tip" hidden></div></main>
 </div>
+<script data-goatcounter="https://ajc27.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
 <script>
 {
@@ -178,6 +179,8 @@ const DORDER=['NCMPA','SAC','SPA','PMF'];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=n=>n>=100?Math.round(n).toLocaleString('en-GB'):n>=1?n.toLocaleString('en-GB',{maximumFractionDigits:1}):n.toLocaleString('en-GB',{maximumFractionDigits:2});
 const $=id=>document.getElementById(id);
+/* anonymous usage counts (GoatCounter, no cookies): which sites and filters people open */
+const track=(path,title)=>{try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path,title,event:true})}catch(e){}};
 const view=$('view'),tip=$('tip'),mapEl=$('map'),sel=$('feat');
 let ownHash=null,R=[],F=null,byId={},show={NCMPA:true,SAC:true,SPA:true,PMF:true},feat='',tab='sites',current=null;
 
@@ -241,7 +244,7 @@ function buildSelect(){
  sel.insertAdjacentHTML('beforeend',groups);
 }
 const featLabel=k=>k.startsWith('g:')?'all '+F.groups.find(g=>g.k===k.slice(2)).label.toLowerCase():F.features[k].label;
-function setFeat(k,push=true){feat=k||'';sel.value=feat;refresh();if(push)setHash()}
+function setFeat(k,push=true){feat=k||'';sel.value=feat;refresh();if(push)setHash();if(feat)track('filter/'+feat.replace(':','-'),'Filter: '+featLabel(feat))}
 sel.addEventListener('change',()=>{current=null;mark([],'sel');setTab('sites',false);setFeat(sel.value)});
 function refresh(){
  applyMap();chips();
@@ -298,7 +301,7 @@ function detail(r,others){
  return h+docs(r);
 }
 function open(r,others=[],fit=true){
- current=r;setTab('sites',false);view.innerHTML=detail(r,others);mark([r],'sel');
+ current=r;setTab('sites',false);view.innerHTML=detail(r,others);mark([r],'sel');track('site/'+r.id,r.name);
  for(const el of r.els)el.parentNode&&el.parentNode.appendChild(el);
  if(fit)map.flyToBounds(r.bounds,{padding:[40,40],maxZoom:r.kind==='pmf'?12:10,duration:.6});
  setHash();$('panel').scrollTop=0;
@@ -331,7 +334,7 @@ function about(){
  ['NatureScot: MPA and PMF management measures for fishing','https://www.nature.scot/professional-advice/protected-areas-and-species/protected-areas/marine-protected-areas/mpa-and-pmf-management-measures-fishing-activity/overview','Overview and Fisheries Guidance Notes'],
  ['NatureScot: advice on PMF management areas (2018)','https://www.nature.scot/doc/summary-naturescots-advice-pmf-management-areas-2018','Background to the PMF areas'],
  ['SiteLink','https://sitelink.nature.scot/home','NatureScot site pages, including Conservation and Management Advice']].map(d=>`<div class="src"><a href="${d[1]}" target="_blank" rel="noopener"><strong>${esc(d[0])}</strong></a><p>${esc(d[2])}</p></div>`).join('')}
- <p class="foot">Boundaries: NatureScot open data (Nature Conservation MPA, SAC and SPA layers) and the proposed PMF management area layers on Marine Scotland's National Marine Plan interactive (NMPi), simplified for display, so edges are approximate at close zoom. Only the marine part of Loch Moidart and Loch Shiel Woods SAC is drawn. Coastline: ONS boundaries via UK-GeoJSON and Natural Earth. Produced by the Sea Mammal Research Unit (SMRU), University of St Andrews. This is not an official Scottish Government product. Check the consultation documents before relying on any detail.</p>`;
+ <p class="foot">Boundaries: NatureScot open data (Nature Conservation MPA, SAC and SPA layers) and the proposed PMF management area layers on Marine Scotland's National Marine Plan interactive (NMPi), simplified for display, so edges are approximate at close zoom. Only the marine part of Loch Moidart and Loch Shiel Woods SAC is drawn. Coastline: ONS boundaries via UK-GeoJSON and Natural Earth. Produced by the Sea Mammal Research Unit (SMRU), University of St Andrews. This is not an official Scottish Government product. Check the consultation documents before relying on any detail. Visits are counted anonymously with GoatCounter, which uses no cookies and doesn't track individual visitors.</p>`;
 }
 function setTab(t,render=true){tab=t;for(const id of ['sites','about'])$('t-'+id).setAttribute('aria-selected',id===t);if(!render)return;if(t==='sites'){current?view.innerHTML=detail(current,[]):list()}else{current=null;mark([],'sel');about()}}
 $('t-sites').onclick=()=>{current=null;mark([],'sel');setTab('sites');setHash()};

@@ -44,6 +44,10 @@ The 71 MPA proposals are shown as the consultation groups them, so a few records
 - Seabird colony SPAs include their land areas. The Berwickshire and North Northumberland Coast SAC is drawn in full, although only its Scottish part is in the consultation. Only the marine part of Loch Moidart and Loch Shiel Woods SAC is drawn.
 - The Option 2 boundary for the Little Minch PMF area is not published on NMPi, so only its Option 1 boundary is drawn.
 
+## Visitor counts
+
+Visits are counted anonymously with [GoatCounter](https://www.goatcounter.com/), which uses no cookies and doesn't track individual visitors. It also counts which sites and filters are opened.
+
 ## Sources and licences
 
 - **Consultation:** [Proposed Fisheries Management Measures for Inshore MPAs and Proposed PMF Management Areas – Consultation Paper](https://www.gov.scot/publications/proposed-fisheries-management-measures-inshore-marine-protected-areas-mpas-proposed-priority-marine-feature-pmf-management-areas-consultation-paper/), with its High-level Site Summary, Site and Area Proposal Document and draft Fisheries Assessments.
