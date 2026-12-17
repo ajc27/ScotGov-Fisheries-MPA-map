@@ -1,5 +1,7 @@
 # Scotland's inshore MPA and PMF fisheries consultation: site map
 
+<a href="https://www.smru.st-andrews.ac.uk/"><img src="icons/smru-logo.png" alt="Sea Mammal Research Unit" height="60"></a>
+
 **[Open the interactive map →](https://ajc27.github.io/ScotGov-Fisheries-MPA-map/)**
 
 An interactive map of every site in the Scottish Government's 2026 consultation on fisheries management measures for inshore Marine Protected Areas (MPAs) and proposed Priority Marine Feature (PMF) management areas. For each site it shows the protected features, the proposed measures, NatureScot's advice and links to the source documents. You can filter the map by species or habitat.
@@ -37,7 +39,7 @@ The 71 MPA proposals are shown as the consultation groups them, so a few records
 
 ## Caveats
 
-- This is an independent summary, not an official Scottish Government product. Text is taken from the consultation documents, but check the originals before quoting them.
+- Produced by the Sea Mammal Research Unit (SMRU), University of St Andrews. This is not an official Scottish Government product. Text is taken from the consultation documents, but check the originals before quoting them.
 - Boundaries are simplified for display, so edges are approximate when zoomed in.
 - Seabird colony SPAs include their land areas. The Berwickshire and North Northumberland Coast SAC is drawn in full, although only its Scottish part is in the consultation. Only the marine part of Loch Moidart and Loch Shiel Woods SAC is drawn.
 - The Option 2 boundary for the Little Minch PMF area is not published on NMPi, so only its Option 1 boundary is drawn.

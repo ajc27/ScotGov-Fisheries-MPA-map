@@ -40,7 +40,12 @@ button,select{font:inherit;color:inherit}
 body.resizing{cursor:col-resize;user-select:none}
 body.resizing #map{pointer-events:none}
 .panel{background:var(--panel);overflow-y:auto;overscroll-behavior:contain}
-.head{padding:24px 24px 12px}
+.head{padding:20px 24px 12px}
+.org{display:inline-block;margin:0 0 12px;line-height:0}
+.org img{height:46px;width:auto}
+.org .lg-w{display:none;height:56px;margin:-5px 0}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .org .lg-d{display:none}:root:not([data-theme=light]) .org .lg-w{display:inline}}
+:root[data-theme=dark] .org .lg-d{display:none}:root[data-theme=dark] .org .lg-w{display:inline}
 h1{font-size:28px;line-height:1.1;font-weight:800;margin:0 0 10px;text-wrap:balance}
 .lead{margin:0;color:var(--muted);font-size:15px}
 .filters{display:flex;flex-wrap:wrap;gap:8px;padding:4px 24px 10px}
@@ -142,6 +147,7 @@ path.off{display:none}
 <div class="app">
  <aside class="panel" id="panel">
   <div class="head">
+   <a class="org" href="https://www.smru.st-andrews.ac.uk/" target="_blank" rel="noopener"><img class="lg-d" src="icons/smru-logo.png" alt="Sea Mammal Research Unit" width="194" height="70"><img class="lg-w" src="icons/smru-logo-white.png" alt="Sea Mammal Research Unit" width="300" height="120"></a>
    <h1>Inshore MPA and PMF fisheries consultation: site map</h1>
    <p class="lead" id="lead">Every site in the Scottish Government's consultation on fisheries management measures for inshore Marine Protected Areas and proposed Priority Marine Feature management areas.</p>
   </div>
@@ -325,7 +331,7 @@ function about(){
  ['NatureScot: MPA and PMF management measures for fishing','https://www.nature.scot/professional-advice/protected-areas-and-species/protected-areas/marine-protected-areas/mpa-and-pmf-management-measures-fishing-activity/overview','Overview and Fisheries Guidance Notes'],
  ['NatureScot: advice on PMF management areas (2018)','https://www.nature.scot/doc/summary-naturescots-advice-pmf-management-areas-2018','Background to the PMF areas'],
  ['SiteLink','https://sitelink.nature.scot/home','NatureScot site pages, including Conservation and Management Advice']].map(d=>`<div class="src"><a href="${d[1]}" target="_blank" rel="noopener"><strong>${esc(d[0])}</strong></a><p>${esc(d[2])}</p></div>`).join('')}
- <p class="foot">Boundaries: NatureScot open data (Nature Conservation MPA, SAC and SPA layers) and the proposed PMF management area layers on Marine Scotland's National Marine Plan interactive (NMPi), simplified for display, so edges are approximate at close zoom. Only the marine part of Loch Moidart and Loch Shiel Woods SAC is drawn. Coastline: ONS boundaries via UK-GeoJSON and Natural Earth. This is an independent summary, not an official Scottish Government product. Check the consultation documents before relying on any detail.</p>`;
+ <p class="foot">Boundaries: NatureScot open data (Nature Conservation MPA, SAC and SPA layers) and the proposed PMF management area layers on Marine Scotland's National Marine Plan interactive (NMPi), simplified for display, so edges are approximate at close zoom. Only the marine part of Loch Moidart and Loch Shiel Woods SAC is drawn. Coastline: ONS boundaries via UK-GeoJSON and Natural Earth. Produced by the Sea Mammal Research Unit (SMRU), University of St Andrews. This is not an official Scottish Government product. Check the consultation documents before relying on any detail.</p>`;
 }
 function setTab(t,render=true){tab=t;for(const id of ['sites','about'])$('t-'+id).setAttribute('aria-selected',id===t);if(!render)return;if(t==='sites'){current?view.innerHTML=detail(current,[]):list()}else{current=null;mark([],'sel');about()}}
 $('t-sites').onclick=()=>{current=null;mark([],'sel');setTab('sites');setHash()};
